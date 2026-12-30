@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+<title>SketchSteps - learn to draw from your photo</title>
+<style>
+:root{--paper:#f6f1e6;--ink:#2a2826;--red:#b5232f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:620px;margin:auto}h1{font:700 30px Georgia,serif;margin:4px 0}
+.drop{display:block;border:2px dashed #9a9285;border-radius:14px;padding:44px 16px;text-align:center;cursor:pointer;background:#fffdf7}
+.drop.over{border-color:var(--red)}canvas{width:100%;border-radius:10px;background:#fffdf7;box-shadow:0 2px 14px #0002;display:block}
+.row{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+button{font:inherit;padding:10px 18px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.p{background:var(--red);border-color:var(--red);color:#fff}button:disabled{opacity:.35}
+#bar{height:5px;background:#ddd5c6;border-radius:9px}#bar i{display:block;height:100%;background:var(--red);border-radius:9px}
+[hidden]{display:none!important}label{font-size:14px}
+
+/* main page */
+body{background:radial-gradient(900px 500px at 10% -10%,#ffd9a8aa,transparent),radial-gradient(800px 500px at 110% 10%,#c9b6ffaa,transparent),#faf6ee;min-height:100vh}
+.nav{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:22px}
+.nav b{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ff7a18,#d6246e,#6a35ff)}
+.grad{background:linear-gradient(90deg,#ff7a18,#d6246e,#6a35ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.1;text-align:center}main>p.sub{text-align:center;color:#6b655d}
+.drop{background:#ffffffcc;border:2px dashed #c9a8e8;border-radius:22px;padding:38px 16px;box-shadow:0 12px 34px #6a35ff1a;transition:transform .2s,box-shadow .2s}
+.drop:hover,.drop:focus-visible{transform:translateY(-3px);box-shadow:0 18px 40px #6a35ff33}
+.drop .icon{font-size:42px;display:block}.drop strong{display:block;font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;text-align:center;font-size:13px}
+.cards div{background:#ffffffaa;border-radius:16px;padding:14px 6px}.cards span{display:block;font-size:24px}
+#lesson:not([hidden]){background:#ffffffd9;border-radius:22px;padding:16px;box-shadow:0 14px 40px #0000001a}
+#lesson h2{font:700 22px Georgia,serif;margin:12px 0 2px}
+button.p{background:linear-gradient(90deg,#d6246e,#6a35ff);border:0}
+#next{margin-left:auto}#bar i{background:linear-gradient(90deg,#ff7a18,#d6246e,#6a35ff);transition:width .4s}
+main:has(#lesson:not([hidden])) h1,main:has(#lesson:not([hidden])) p.sub{display:none}
+/* intro */
+#intro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#14101f;color:#fff;transition:opacity .7s,transform .7s}
+#intro.done{opacity:0;transform:scale(1.08);pointer-events:none}
+#intro h2{font:900 clamp(44px,14vw,84px)/1 Georgia,serif;margin:0;display:flex}
+#intro h2 span{display:inline-block;opacity:0;animation:drop .7s cubic-bezier(.2,1.6,.4,1) forwards;background:linear-gradient(180deg,#ffd36b,#ff5c8a 55%,#9b6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-18deg)}to{opacity:1;transform:none}}
+#intro p{margin:12px 0 56px;letter-spacing:.3em;font-size:12px;color:#bdb3d6;text-align:center}
+.track{position:relative;width:min(340px,76vw);height:22px;border-radius:99px;background:#ffffff1c}
+#paint{position:absolute;left:0;top:0;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff7a18,#ff3d7f,#7b4dff);background-size:min(340px,76vw) 100%;box-shadow:0 0 22px #ff3d7f99}
+#brush{position:absolute;left:0;bottom:4px;width:64px;height:64px;margin-left:-8px;transform-origin:8px 60px}
+#pct{margin-top:18px;font-variant-numeric:tabular-nums;color:#bdb3d6}
+@media(prefers-reduced-motion:reduce){#intro h2 span{animation:none;opacity:1}}
+
+/* new type, red T, hover effects */
+body,button,input{font-family:Outfit,system-ui,sans-serif}
+h1,#lesson h2,#intro h2{font-family:Outfit,system-ui,sans-serif;font-weight:900;letter-spacing:-.02em}
+h1{font-size:clamp(36px,10vw,56px);color:#17121f}#lesson h2{font-size:24px;font-weight:800}
+body{font-size:17px}main>p.sub{font-size:18px}
+.grad{background-image:linear-gradient(90deg,#e50914,#ff4d4d,#ff8a3d)}
+.nav{font-size:22px;letter-spacing:-.01em}.nav i{font-style:normal;color:#e50914}
+.nav b{display:grid;place-items:center;background:#e50914;color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 16px #e5091455;transition:transform .35s}
+.nav:hover b{transform:rotate(-12deg) scale(1.12)}
+#intro h2{filter:drop-shadow(0 8px 24px #0008)}
+#intro h2 span{background:linear-gradient(180deg,#fff,#ffd9c7);-webkit-background-clip:text;background-clip:text;cursor:default;transition:translate .25s,scale .25s,filter .25s}
+#intro h2 span:first-child{background-image:linear-gradient(180deg,#ff4545,#c4000c)}
+#intro h2 span:hover{translate:0 -10px;scale:1.12;filter:drop-shadow(0 0 14px #ff3b3b)}
+#paint{background-image:linear-gradient(90deg,#c4000c,#ff3b3b,#ff9a3d);box-shadow:0 0 22px #ff3b3b99}
+button{font-weight:600;transition:transform .2s,box-shadow .2s,background-color .2s,color .2s}
+button:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 8px 20px #e5091433;border-color:#e50914;color:#e50914}
+button.p,button.p:not(:disabled):hover{background:linear-gradient(90deg,#c4000c,#ff4d4d);color:#fff}
+#bar i{background:linear-gradient(90deg,#c4000c,#ff4d4d,#ff9a3d)}input[type=range]{accent-color:#e50914}
+.drop{border-color:#ff9a9a;box-shadow:0 12px 34px #e509141a}.drop:hover,.drop:focus-visible{border-color:#e50914;box-shadow:0 20px 44px #e5091433}
+.drop .icon{transition:transform .3s}.drop:hover .icon{transform:scale(1.2) rotate(-8deg)}
+.cards div{font-weight:600;border:1.5px solid transparent;transition:transform .25s,box-shadow .25s,border-color .25s,background .25s}
+.cards div:hover{transform:translateY(-7px);background:#fff;border-color:#e50914;box-shadow:0 14px 28px #e5091426}
+.cards span{transition:transform .25s}.cards div:hover span{transform:scale(1.3)}
+body{background:radial-gradient(900px 500px at 10% -10%,#ffc9bdaa,transparent),radial-gradient(800px 500px at 110% 10%,#ffe0b8aa,transparent),#fbf7f2}
+</style></head><body>
+<div id="intro" role="status" aria-label="Loading TechMind">
+<h2 id="name" aria-hidden="true"></h2><p>SKETCHSTEPS &middot; LEARN TO DRAW</p>
+<div class="track"><div id="paint"></div>
+<svg id="brush" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M8 60C6 50 10 43 19 40L27 49C24 57 18 60 8 60Z" fill="#ff3d7f" id="tip2"/>
+<path d="M18 39L24 33L34 43L28 49Z" fill="#d9dde6"/>
+<path d="M25 32L52 6C57 2 63 8 59 13L34 42Z" fill="#e8a24a"/></svg></div>
+<div id="pct">0%</div>
+</div>
+<main>
+<div class="nav"><b>T</b><span><i>T</i>echMind</span></div>
+<h1>Turn any photo into a <span class="grad">drawing lesson</span></h1>
+<p class="sub">Upload, follow each step, finish your sketch. Your photo stays on your device.</p>
+<label class="drop" id="drop" tabindex="0"><span class="icon">&#128247;</span><strong>Tap to choose a photo</strong><small>or drop it here. A clear face works best.</small>
+<input type="file" id="file" accept="image/*" hidden></label>
+<div class="cards" id="cards"><div><span>&#11093;</span>Build the head</div><div><span>&#9999;&#65039;</span>Draw features</div><div><span>&#127912;</span>Shade and finish</div></div>
+<p id="status" role="status"></p>
+<section id="lesson" hidden>
+<div id="bar"><i></i></div>
+<h2 id="title"></h2><p id="tip"></p>
+<canvas id="cv"></canvas>
+<div class="row"><button id="back">&larr; Back</button><button id="replay">Replay</button><button id="next" class="p">Next &rarr;</button></div>
+<div class="row"><label>Show photo <input type="range" id="ghost" min="0" max="100" value="15"></label><button id="save">Save this step</button><button id="again">New photo</button></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js" crossorigin="anonymous"></script>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+let photo,steps=[],at=0,raf,mesh;
+
+function getMesh(){
+  if(mesh)return mesh;
+  mesh=new FaceMesh({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'+f});
+  mesh.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.4});
+  return mesh;
+}
+async function meshOnce(c){
+  const m=getMesh();let out=null;m.reset();
+  m.onResults(r=>out=r.multiFaceLandmarks&&r.multiFaceLandmarks[0]);
+  await m.send({image:c});
+  return out&&out.map(p=>[p.x*c.width,p.y*c.height]);
+}
+/* second pass on an enlarged crop of the face gives more exact points */
+async function findFace(c){
+  if(typeof FaceMesh==='undefined')return null;
+  try{
+    const first=await meshOnce(c);if(!first)return null;
+    const xs=first.map(p=>p[0]),ys=first.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const side=Math.max(x1-x0,y1-y0)*1.6,left=(x0+x1-side)/2,top=(y0+y1-side)/2;
+    const z=document.createElement('canvas');z.width=z.height=768;
+    z.getContext('2d').drawImage(c,left,top,side,side,0,0,768,768);
+    const fine=await meshOnce(z);
+    return fine?fine.map(p=>[left+p[0]*side/768,top+p[1]*side/768]):first;
+  }catch(e){console.error(e);mesh=null;return null}
+}
+let seg;
+async function findPerson(c){
+  if(typeof SelfieSegmentation==='undefined')return null;
+  try{
+    if(!seg){seg=new SelfieSegmentation({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/'+f});seg.setOptions({modelSelection:0})}
+    let out=null;seg.onResults(r=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const k=o.getContext('2d');k.drawImage(r.segmentationMask,0,0,o.width,o.height);out=k.getImageData(0,0,o.width,o.height).data});
+    await seg.send({image:c});
+    if(!out)return null;
+    const m=new Uint8Array(c.width*c.height);let n=0;
+    for(let i=0;i<m.length;i++){m[i]=out[i*4]>128&&out[i*4+3]>128?1:0;n+=m[i]}
+    return n>m.length*.08?m:null;
+  }catch(e){console.error(e);seg=null;return null}
+}
+
+/* thin pencil outlines (Canny edges) and hatched shading made from the photo */
+function layers(c,mask){
+  const w=c.width,h=c.height,N=w*h,src=c.getContext('2d').getImageData(0,0,w,h).data;
+  const inside=i=>!mask||mask[i];
+  const gray=new Float32Array(N);
+  for(let i=0;i<N;i++)gray[i]=.299*src[i*4]+.587*src[i*4+1]+.114*src[i*4+2];
+  const hist=new Array(256).fill(0);let n=0;
+  for(let i=0;i<N;i++)if(inside(i)){hist[gray[i]|0]++;n++}
+  const pct=q=>{let t=0;for(let v=0;v<256;v++){t+=hist[v];if(t>=n*q)return v}return 255};
+  const lo=pct(.01),hi=Math.max(lo+40,pct(.99));
+  for(let i=0;i<N;i++)gray[i]=Math.max(0,Math.min(255,(gray[i]-lo)*255/(hi-lo)));
+  const blur=(a,sig)=>{const r=Math.ceil(sig*2.5),k=[];let sum=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*sig*sig));k.push(v);sum+=v}
+    const pass=(a,dx,dy)=>{const o=new Float32Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let i=-r;i<=r;i++){const X=Math.min(w-1,Math.max(0,x+i*dx)),Y=Math.min(h-1,Math.max(0,y+i*dy));v+=a[Y*w+X]*k[i+r]}o[y*w+x]=v/sum}return o};
+    return pass(pass(a,1,0),0,1)};
+  const b=blur(gray,Math.max(1.6,Math.max(w,h)/520)),mag=new Float32Array(N),dir=new Uint8Array(N),off=[1,w+1,w,w-1];
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;
+    const gx=b[i-w+1]+2*b[i+1]+b[i+w+1]-b[i-w-1]-2*b[i-1]-b[i+w-1],gy=b[i+w-1]+2*b[i+w]+b[i+w+1]-b[i-w-1]-2*b[i-w]-b[i-w+1];
+    mag[i]=Math.hypot(gx,gy);dir[i]=Math.round(((Math.atan2(gy,gx)+Math.PI)%Math.PI)/(Math.PI/4))%4}
+  const thin=new Float32Array(N),vals=[];
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,o=off[dir[i]];
+    if(inside(i)&&mag[i]>8&&mag[i]>=mag[i+o]&&mag[i]>mag[i-o]){thin[i]=mag[i];vals.push(mag[i])}}
+  vals.sort((p,q)=>p-q);
+  const high=vals[vals.length*.72|0]||60,low=high*.45,seen=new Uint8Array(N),edge=new Uint8Array(N);
+  for(let i=0;i<N;i++){if(seen[i]||thin[i]<low)continue;
+    const chain=[i],todo=[i];seen[i]=1;let strong=false;
+    while(todo.length){const j=todo.pop();if(thin[j]>=high)strong=true;
+      for(const d of[-w-1,-w,-w+1,-1,1,w-1,w,w+1]){const m=j+d;if(m>=0&&m<N&&!seen[m]&&thin[m]>=low){seen[m]=1;chain.push(m);todo.push(m)}}}
+    if(strong&&chain.length>Math.max(w,h)/35)chain.forEach(j=>edge[j]=1)}
+  if(mask)for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(mask[i]&&!(mask[i-1]&&mask[i+1]&&mask[i-w]&&mask[i+w]))edge[i]=1}
+  const canvas=()=>{const o=document.createElement('canvas');o.width=w;o.height=h;return o};
+
+  /* trace edge pixels into paths and smooth them, so they look hand drawn */
+  const near=[-1,1,-w,w,-w-1,-w+1,w-1,w+1],used=new Uint8Array(N),lines=canvas(),lk=lines.getContext('2d');
+  lk.lineCap=lk.lineJoin='round';lk.strokeStyle='rgb(42,40,38)';
+  const walk=i=>{const q=[];for(;;){const nx=near.map(d=>i+d).find(m=>m>=0&&m<N&&edge[m]&&!used[m]);if(nx===undefined)return q;used[nx]=1;q.push(nx);i=nx}};
+  for(let i=0;i<N;i++){if(!edge[i]||used[i])continue;used[i]=1;
+    const a=walk(i),z=walk(i),path=[...a.reverse(),i,...z];
+    if(path.length<Math.max(w,h)/55)continue;
+    const R=Math.max(3,Math.round(Math.max(w,h)/220));
+    const pts=path.map((_,j)=>{const r=Math.min(R,j,path.length-1-j);let x=0,y=0;for(let t=j-r;t<=j+r;t++){x+=path[t]%w;y+=path[t]/w|0}return[x/(2*r+1),y/(2*r+1)]});
+    lk.globalAlpha=Math.min(.95,.55+path.length/w);lk.lineWidth=Math.max(1.2,w/560)*(path.length>w/8?1.35:1);
+    lk.beginPath();pts.forEach((q,j)=>j?lk.lineTo(...q):lk.moveTo(...q));lk.stroke()}
+
+  /* pencil strokes that follow the direction of hair and face forms */
+  const gx=new Float32Array(N),gy=new Float32Array(N),b2=blur(gray,2);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;gx[i]=b2[i+1]-b2[i-1];gy[i]=b2[i+w]-b2[i-w]}
+  const sig=Math.max(4,w/110),Jxx=blur(gx.map(v=>v*v),sig),Jyy=blur(gy.map(v=>v*v),sig),Jxy=blur(gx.map((v,i)=>v*gy[i]),sig);
+  const tone=blur(gray,1.5);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const strokes=(gap,len,lo,hi,strength,cross)=>{const o=canvas(),k=o.getContext('2d');k.lineCap='round';k.strokeStyle='rgb(42,40,38)';
+    for(let y=0;y<h;y+=gap)for(let x=0;x<w;x+=gap){
+      const X=Math.min(w-1,Math.max(0,x+(rnd()-.5)*gap|0)),Y=Math.min(h-1,Math.max(0,y+(rnd()-.5)*gap|0)),i=Y*w+X,v=tone[i];
+      if(!inside(i)||v<lo||v>=hi)continue;
+      const d=(235-v)/235,diff=Jxx[i]-Jyy[i],coh=Math.hypot(diff,2*Jxy[i])/(Jxx[i]+Jyy[i]+1e-6);
+      let ang=coh>.55||v<55?.5*Math.atan2(2*Jxy[i],diff)+Math.PI/2:-Math.PI/4;
+      ang+=(rnd()-.5)*.16+(cross?1.2:0);
+      const l=len*(.7+rnd()*.6)/2,dx=Math.cos(ang)*l,dy=Math.sin(ang)*l;
+      k.globalAlpha=Math.min(.8,Math.pow(d,1.35)*strength*1.15);k.lineWidth=Math.max(.8,w/850)*(.8+d);
+      k.beginPath();k.moveTo(X-dx,Y-dy);k.quadraticCurveTo(X+dy*.08,Y-dx*.08,X+dx,Y+dy);k.stroke()}
+    return o};
+  const u=Math.max(w,h)/1000,G=v=>Math.max(3,Math.round(v*u));
+  const dark=strokes(G(5),22*u,0,80,.85),mid=strokes(G(6),18*u,80,170,.6);
+  const full=canvas(),fk=full.getContext('2d');
+  [strokes(G(5),24*u,0,215,.55),strokes(G(6),20*u,0,130,.6),strokes(G(7),16*u,0,65,.8,true)].forEach(l=>fk.drawImage(l,0,0));
+  return{lines,dark,mid,full};
+}
+
+const smooth=(pts,closed)=>({pts,closed});
+function spline(pts,closed){
+  if(pts.length<3)return pts;
+  const n=pts.length,at=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))],out=[];
+  for(let i=0;i<(closed?n:n-1);i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);
+    for(let t=0;t<1;t+=.125)out.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)))}
+  out.push(closed?pts[0]:pts[n-1]);return out;
+}
+function faceSteps(P,L){
+  const p=i=>P[i],path=(ids,c,w)=>({pts:spline(ids.map(p),c),w});
+  const iris=(c,e)=>{const r=(Math.hypot(P[e[0]][0]-P[c][0],P[e[0]][1]-P[c][1])+Math.hypot(P[e[1]][0]-P[c][0],P[e[1]][1]-P[c][1]))/2;return smooth(Array.from({length:33},(_,i)=>[P[c][0]+r*Math.cos(i/32*6.283),P[c][1]+r*Math.sin(i/32*6.283)]))};
+  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],len=v=>Math.hypot(...v);
+  const top=p(10),chin=p(152),brow=p(9),nose=p(2);
+  const down=sub(chin,top),H=len(down),u=[down[0]/H,down[1]/H],s=[u[1],-u[0]];
+  const move=(o,d,a)=>[o[0]+d[0]*a,o[1]+d[1]*a];
+  const W=len(sub(p(454),p(234)));
+  const R=W*.56,centre=move(mid(p(234),p(454)),u,-H*.14);
+  const circle=smooth(Array.from({length:49},(_,i)=>[centre[0]+R*Math.cos(i/48*7-2),centre[1]+R*Math.sin(i/48*7-2)]));
+  const across=o=>smooth([move(o,s,-W*.56),move(o,s,W*.56)]);
+  const centreLine=smooth([move(centre,u,-R),...[10,9,168,4,2,0,152].map(p)]);
+  return[
+    {t:'The head ball',d:'Draw a light circle for the skull. Move your whole arm and go around a few times. It does not need to be perfect.',s:[circle]},
+    {t:'Centre line and brow line',d:'The centre line shows where the face is turned. The brow line shows how it tilts. Match both angles to the guide.',s:[centreLine,across(brow)]},
+    {t:'Divide the face',d:'Mark the hairline, brow, nose base and chin. The gaps between them are roughly equal.',s:[across(top),across(nose),across(chin)]},
+    {t:'Jaw and chin',d:'Join the sides of the ball to the chin with straight, firm lines. Look for the corners of the jaw.',s:[path([127,234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361,323,454,356])]},
+    {t:'Eyebrows',d:'Sit them on the brow line. Check where each one starts, peaks and ends.',s:[path([70,63,105,66,107,55,65,52,53,46],true),path([300,293,334,296,336,285,295,282,283,276],true)]},
+    {t:'Eyes',d:'One eye width usually fits between the two eyes. Draw the upper lid darker than the lower one.',s:[path([33,246,161,160,159,158,157,173,133],false,1.7),path([33,7,163,144,145,153,154,155,133]),path([362,398,384,385,386,387,388,466,263],false,1.7),path([362,382,381,380,374,373,390,249,263]),path([130,247,30,29,27,28,56,190]),path([414,286,258,257,259,260,467,359]),iris(468,[469,470]),iris(473,[474,475])]},
+    {t:'Nose',d:'Draw the bridge as one soft line, then the base and nostrils. Keep it light.',s:[path([193,122,196,3,51,45]),path([102,49,129,98,97,2,326,327,358,279,331]),path([48,115,220,45,4,275,440,344,278])]},
+    {t:'Mouth',d:'Start with the line where the lips meet. Then add the top and bottom lip.',s:[path([61,191,80,81,82,13,312,311,310,415,291]),path([61,185,40,39,37,0,267,269,270,409,291]),path([61,146,91,181,84,17,314,405,321,375,291])]},
+    {t:'Hair, ears and clothes',d:'Now copy the outer shapes: hair, ears, neck and collar. Draw big shapes first, small strands later.',s:[],img:[[L.lines,1]]},
+    {t:'First shading',d:'Find the darkest areas and fill them with even, light strokes. Squint to see them more easily.',s:[],img:[[L.lines,1],[L.dark,1]]},
+    {t:'Middle tones',d:'Add softer shading around the eye sockets, the side of the nose and under the jaw.',s:[],img:[[L.lines,1],[L.mid,1],[L.dark,1]]},
+    {t:'Finish',d:'Deepen the darks, leave the highlights white and clean up the guide lines.',s:[],img:[[L.full,1],[L.lines,.85]],noGuides:true,clean:true}
+  ];
+}
+function objectSteps(L,w,h){
+  const grid=[];for(let i=1;i<4;i++){grid.push(smooth([[w*i/4,0],[w*i/4,h]]),smooth([[0,h*i/4],[w,h*i/4]]))}
+  return[
+    {t:'Draw a grid',d:'Lightly divide your paper into 4 columns and 4 rows, the same shape as your photo.',s:grid},
+    {t:'Outlines',d:'Copy one square at a time. Look at where each line crosses the grid.',s:[],img:[[L.lines,1]]},
+    {t:'Darkest areas',d:'Shade the darkest shapes first.',s:[],img:[[L.lines,1],[L.dark,1]]},
+    {t:'Middle tones',d:'Add lighter shading around them.',s:[],img:[[L.lines,1],[L.mid,1],[L.dark,1]]},
+    {t:'Finish',d:'Strengthen the darks and erase the grid.',s:[],img:[[L.full,1],[L.lines,.85]],noGuides:true,clean:true}
+  ];
+}
+
+function stroke(sh,part,color,wid){
+  const q=sh.closed?[...sh.pts,sh.pts[0]]:sh.pts;
+  let total=0;for(let i=1;i<q.length;i++)total+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);
+  let left=total*part;g.beginPath();g.moveTo(...q[0]);
+  for(let i=1;i<q.length&&left>0;i++){const d=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])||1,f=Math.min(1,left/d);
+    g.lineTo(q[i-1][0]+(q[i][0]-q[i-1][0])*f,q[i-1][1]+(q[i][1]-q[i-1][1])*f);left-=d}
+  g.strokeStyle=color;g.lineWidth=wid*(sh.w||1);g.lineCap=g.lineJoin='round';g.stroke();
+}
+function draw(part){
+  const st=steps[at],u=cv.width/600;
+  g.globalAlpha=1;g.fillStyle='#fffdf7';g.fillRect(0,0,cv.width,cv.height);
+  g.globalAlpha=$('ghost').value/100*(st.clean?.3:1);g.drawImage(photo,0,0);
+  (st.img||[]).forEach(([c,a])=>{g.globalAlpha=a*part;g.drawImage(c,0,0)});
+  g.globalAlpha=1;
+  if(!st.noGuides)steps.slice(0,at).forEach(o=>o.s.forEach(sh=>stroke(sh,1,st.img?'#2a282655':'#2a2826',1.6*u)));
+  if(st.clean)steps.slice(4,8).forEach(o=>o.s&&o.s.forEach(sh=>cv.face&&stroke(sh,part,'#2a2826cc',1.3*u)));
+  st.s.forEach(sh=>stroke(sh,part,'#b5232f',2.8*u));
+}
+function show(){
+  cancelAnimationFrame(raf);const st=steps[at];
+  $('title').textContent=`${at+1}/${steps.length}  ${st.t}`;$('tip').textContent=st.d;
+  $('bar').firstChild.style.width=(at+1)/steps.length*100+'%';
+  $('back').disabled=!at;$('next').disabled=at===steps.length-1;
+  const t0=performance.now();
+  (function tick(t){const k=Math.max(0,Math.min(1,(t-t0)/1200));draw(k);if(k<1)raf=requestAnimationFrame(tick)})(t0);
+}
+async function load(f){
+  if(!f)return;
+  $('status').textContent='Looking at your photo...';
+  let img;try{img=await createImageBitmap(f)}catch{$('status').textContent='That file could not be opened. Try a JPG or PNG.';return}
+  const k=Math.min(3,1000/Math.max(img.width,img.height));
+  photo=document.createElement('canvas');photo.width=Math.round(img.width*k);photo.height=Math.round(img.height*k);
+  photo.getContext('2d').drawImage(img,0,0,photo.width,photo.height);
+  const face=await findFace(photo),person=face?await findPerson(photo):null,L=layers(photo,person);
+  steps=face?faceSteps(face,L):objectSteps(L,photo.width,photo.height);
+  $('status').textContent=face?'Face found. Start with step 1.':'No face found, so here is a grid lesson instead.';
+  cv.face=!!face;cv.width=photo.width;cv.height=photo.height;at=0;$('drop').hidden=true;$('cards').hidden=true;$('lesson').hidden=false;show();
+}
+$('file').onchange=e=>load(e.target.files[0]);
+const d=$('drop');
+d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');load(e.dataTransfer.files[0])};
+$('next').onclick=()=>{at++;show()};$('back').onclick=()=>{at--;show()};$('replay').onclick=show;
+$('ghost').oninput=()=>{cancelAnimationFrame(raf);draw(1)};
+$('save').onclick=()=>{cancelAnimationFrame(raf);draw(1);const a=document.createElement('a');a.download=`step-${at+1}.png`;a.href=cv.toDataURL();a.click()};
+$('again').onclick=()=>{cancelAnimationFrame(raf);$('file').value='';$('status').textContent='';$('lesson').hidden=true;d.hidden=false;$('cards').hidden=false};
+
+/* intro: letters drop in, brush paints the loading bar */
+[...'TechMind'].forEach((ch,i)=>{const e=document.createElement('span');e.textContent=ch;e.style.animationDelay=i*.11+'s';$('name').append(e)});
+(function(){
+  const track=document.querySelector('.track'),start=performance.now()+900,time=2800;
+  (function run(now){
+    const k=Math.max(0,Math.min(1,(now-start)/time)),e=k<.5?2*k*k:1-(2-2*k)**2/2,x=e*track.clientWidth;
+    $('paint').style.width=x+'px';
+    $('brush').style.transform=`translate(${x}px,0) rotate(${k<1?Math.sin(now/90)*14:0}deg)`;
+    $('tip2').style.fill=e<.33?'#c4000c':e<.7?'#ff3b3b':'#ff9a3d';
+    $('pct').textContent=Math.round(e*100)+'%';
+    if(k<1)requestAnimationFrame(run);else setTimeout(()=>{$('intro').classList.add('done');setTimeout(()=>$('intro').hidden=true,800)},350);
+  })(performance.now());
+})();
+</script></body></html>
